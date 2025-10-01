@@ -1,0 +1,1301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>SASCO PALM 🌴 — Simple Manager</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<style>
+  :root{
+    --brand:#0b5ed7;
+    --accent:#198754;
+    --danger:#dc3545;
+    --bg:#f4f7fb;
+    --muted:#6c757d;
+    --warning:#ffc107;
+    --success:#28a745;
+    --sale:#ffc107;
+    --confirm:#28a745;
+    --void:#dc3545;
+  }
+  *{box-sizing:border-box}
+  body{font-family:Inter,Arial,Helvetica,sans-serif;background:var(--bg);margin:0;padding:18px;line-height:1.2}
+  .wrap{max-width:1100px;margin:0 auto;background:#fff;padding:18px;border-radius:12px;box-shadow:0 10px 30px rgba(2,6,23,0.07)}
+  header{display:flex;align-items:center;gap:12px}
+  header .logo{font-size:36px}
+  header h1{font-size:30px;color:var(--brand);margin:0}
+  #notification{display:none;padding:12px;border-radius:8px;margin-top:12px;font-weight:700;text-align:center}
+  .top{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:14px;flex-wrap:wrap}
+  .panel{background:#fbfdff;border-radius:10px;padding:12px;border:1px solid #eef6ff;min-width:260px}
+  select,input,button{font-size:18px;padding:10px;border-radius:8px;border:1px solid #d6e6fb}
+  button{cursor:pointer}
+  .btn-primary{background:var(--brand);color:#fff;border:none;padding:12px 14px;border-radius:8px;font-weight:700}
+  .btn-secondary{background:#6c757d;color:#fff;border:none;padding:10px 12px;border-radius:8px}
+  .btn-danger{background:var(--danger);color:#fff;border:none;padding:10px 12px;border-radius:8px}
+  .btn-warning{background:var(--warning);color:#000;border:none;padding:10px 12px;border-radius:8px}
+  .btn-sale{background:var(--sale);color:#000;border:none;padding:10px 12px;border-radius:8px;font-weight:700}
+  .btn-confirm{background:var(--confirm);color:#fff;border:none;padding:10px 12px;border-radius:8px;font-weight:700}
+  .btn-void{background:var(--void);color:#fff;border:none;padding:10px 12px;border-radius:8px;font-weight:700}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px}
+  .tile{background:#fff;border-radius:10px;padding:14px;border:1px solid #eef6ff;text-align:center}
+  .tile .label{font-size:13px;color:var(--muted)}
+  .tile .value{font-size:40px;font-weight:800;color:#111;margin-top:8px}
+  .controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:14px}
+  .control{background:#fbfdff;padding:12px;border-radius:10px;border:1px solid #eef6ff}
+  .control label{display:block;font-size:14px;color:var(--muted);margin-bottom:8px}
+  .big-input{font-size:20px;padding:12px;border-radius:8px;border:1px solid #d6e6fb;width:100%}
+  .history{margin-top:18px}
+  .filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+  .history-list{max-height:320px;overflow:auto;border:1px solid #eef6ff;border-radius:8px;padding:8px;background:#fff}
+  .history-entry{padding:8px;border-bottom:1px solid #f1f5fa;font-size:15px}
+  .small{font-size:13px;color:var(--muted)}
+  footer{margin-top:16px;text-align:center;color:var(--muted);font-size:13px}
+  .loginCard{max-width:420px;margin:70px auto;padding:20px;border-radius:12px;background:#fff;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,0.08)}
+  
+  /* NEW STYLES FOR ENHANCED FEATURES */
+  .remaining-low { color: #dc3545; background-color: #ffe6e6; padding: 4px 8px; border-radius: 4px; }
+  .remaining-medium { color: #ffc107; background-color: #fff9e6; padding: 4px 8px; border-radius: 4px; }
+  .remaining-high { color: #28a745; background-color: #e6ffe6; padding: 4px 8px; border-radius: 4px; }
+  
+  .menu-status { 
+    display: flex; 
+    gap: 10px; 
+    margin-top: 10px; 
+    flex-wrap: wrap; 
+    justify-content: center;
+  }
+  .status-item {
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-weight: bold;
+    font-size: 14px;
+  }
+  
+  /* NEW: Modal styles */
+  .modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.5);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-content {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    max-width: 500px;
+    width: 90%;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  }
+  .modal-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+    justify-content: flex-end;
+  }
+  
+  /* NEW: Shift info panel */
+  .shift-info {
+    background: #f0f8ff;
+    border: 1px solid #d6e6fb;
+    border-radius: 8px;
+    padding: 10px;
+    margin-top: 10px;
+  }
+  
+  /* NEW: Data safety section */
+  .data-safety {
+    background: #fff3cd;
+    border: 1px solid #ffeaa7;
+    border-radius: 8px;
+    padding: 12px;
+    margin-top: 16px;
+    text-align: center;
+  }
+
+  /* NEW: Void dropdown styles */
+  .void-dropdown {
+    position: relative;
+    display: inline-block;
+  }
+  .void-dropdown-content {
+    display: none;
+    position: absolute;
+    background-color: white;
+    min-width: 200px;
+    box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+    z-index: 1;
+    border-radius: 8px;
+    overflow: hidden;
+    top: 100%;
+    left: 0;
+    margin-top: 5px;
+  }
+  .void-dropdown-content button {
+    width: 100%;
+    border: none;
+    text-align: left;
+    padding: 12px 16px;
+    background: white;
+    color: #333;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  .void-dropdown-content button:hover {
+    background: #f5f5f5;
+  }
+  .void-dropdown:hover .void-dropdown-content {
+    display: block;
+  }
+
+  /* Heart shape for Shandana */
+  .heart {
+    color: #e91e63;
+    font-size: 18px;
+    display: inline-block;
+    margin: 0 5px;
+  }
+</style>
+</head>
+<body>
+
+<!-- STARTUP: Master PIN prompt -->
+<div id="loginContainer" class="loginCard">
+  <div style="font-size:28px;color:var(--brand)">🌴 SASCO PALM</div>
+  <p style="margin:8px 0 16px 0">Enter Master PIN to open the app</p>
+  <input id="masterPinInput" type="password" placeholder="Master PIN" style="font-size:18px;padding:10px;width:80%;margin-bottom:10px" />
+  <div>
+    <button class="btn-primary" onclick="handleMasterLogin()">Open</button>
+    <button class="btn-secondary" onclick="changeMasterPinPrompt()" style="margin-left:8px">Change Master PIN</button>
+  </div>
+  <p class="small" style="margin-top:12px;color:var(--muted)">Default Master PIN: <b>1761</b></p>
+</div>
+
+<!-- Role Change Modal -->
+<div id="roleChangeModal" class="modal">
+  <div class="modal-content">
+    <h3 style="margin-top:0;color:var(--brand)">Shift Change - Sales Continuation</h3>
+    <div id="roleChangeContent">
+      <!-- Content will be populated dynamically -->
+    </div>
+    <div class="modal-buttons">
+      <button class="btn-secondary" onclick="closeRoleChangeModal()">Cancel</button>
+      <button class="btn-primary" id="confirmRoleChangeBtn" onclick="confirmRoleChange()">Continue</button>
+    </div>
+  </div>
+</div>
+
+<!-- Same Person Sale Modal -->
+<div id="samePersonModal" class="modal">
+  <div class="modal-content">
+    <h3 style="margin-top:0;color:var(--brand)">Previous Sale Found</h3>
+    <div id="samePersonContent">
+      <!-- Content will be populated dynamically -->
+    </div>
+    <div class="modal-buttons">
+      <button class="btn-secondary" onclick="closeSamePersonModal()">Cancel</button>
+      <button class="btn-warning" onclick="voidAndRecordAgain()">Void & Record Again</button>
+      <button class="btn-primary" onclick="recordMoreSales()">Record More Sales</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP (hidden until login succeeds) -->
+<div class="wrap" id="appWrap" style="display:none">
+  <header>
+    <div class="logo">🌴</div>
+    <h1>SASCO PALM — Simple Manager</h1>
+    <div style="margin-left:auto">
+      <div class="small" style="color:var(--muted)">Master PIN protected — change at top on login screen</div>
+    </div>
+  </header>
+
+  <div id="notification"></div>
+
+  <div class="top">
+    <div class="panel">
+      <div style="font-size:13px;color:var(--muted)">Current Action PIN</div>
+      <div style="font-weight:800;font-size:18px" id="pinDisplay">No PIN set</div>
+      <div style="margin-top:8px">
+        <button class="btn-primary" onclick="removeActionPin()">Remove Action PIN</button>
+        <button class="btn-secondary" onclick="addActionPin()" style="margin-left:8px">Add Action PIN</button>
+      </div>
+      <div class="small" style="margin-top:8px">No PIN = no prompts. Add PIN for security.</div>
+    </div>
+
+    <div class="panel">
+      <div style="font-size:13px;color:var(--muted)">Quick Menu</div>
+      <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+        <button class="btn-primary" onclick="openAdd()">Add Quantity</button>
+        <button class="btn-primary" onclick="openRemove()">Remove</button>
+        <button class="btn-sale" onclick="openSale()">Record Sale</button>
+        <button class="btn-confirm" onclick="doConfirm()">Confirm Sale</button>
+        <div class="void-dropdown">
+          <button class="btn-void">Void Sale ▼</button>
+          <div class="void-dropdown-content">
+            <button onclick="voidStoreInchargeSale()">Void Store Incharge Sale</button>
+            <button onclick="voidCashierSale()">Void Cashier Sale</button>
+          </div>
+        </div>
+        <button class="btn-secondary" onclick="printSummary()">Print</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- product selector -->
+  <div style="margin-top:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <label style="font-weight:700">Product</label>
+    <select id="productSelect" style="font-size:18px;padding:10px;border-radius:8px;" onchange="productChanged()"></select>
+    <button class="btn-primary" onclick="createItemPrompt()">➕ Create Item</button>
+    <button class="btn-danger" onclick="deleteProductPrompt()">🗑️ Delete Product</button>
+  </div>
+
+  <!-- Dynamic Menu Status -->
+  <div class="menu-status" id="menuStatus">
+    <!-- This will be populated dynamically when product changes -->
+  </div>
+
+  <!-- tiles -->
+  <div class="tiles" id="tilesRow">
+    <div class="tile"><div class="label">TOTAL</div><div id="vTotal" class="value">0</div></div>
+    <div class="tile"><div class="label">SOLD TODAY (unconfirmed)</div><div id="vSold" class="value">0</div></div>
+    <div class="tile"><div class="label">CONFIRMED</div><div id="vConfirmed" class="value">0</div></div>
+    <div class="tile"><div class="label">REMAINING</div><div id="vRemaining" class="value">0</div></div>
+  </div>
+
+  <!-- Shift Information -->
+  <div class="shift-info">
+    <div style="font-size:13px;color:var(--muted)">24-Hour Palm Sale Report</div>
+    <div style="font-weight:800;font-size:16px" id="shiftDisplay">Last Sale: Store Incharge (0 items)</div>
+    <div class="small" style="margin-top:4px">Starts from 0 daily. Next shift continues from remaining quantity</div>
+  </div>
+
+  <!-- controls -->
+  <div class="controls">
+    <div class="control" id="addPanel">
+      <label>Add Quantity (supplier) — also use Create Item</label>
+      <input id="addQty" class="big-input" type="number" placeholder="Enter quantity to add" />
+      <div style="margin-top:8px"><button class="btn-primary" onclick="doAdd()">Add</button></div>
+    </div>
+
+    <div class="control" id="removePanel">
+      <label>Remove Quantity</label>
+      <input id="removeQty" class="big-input" type="number" placeholder="Enter quantity to remove" />
+      <div style="margin-top:8px"><button class="btn-primary" onclick="doRemove()">Remove</button></div>
+    </div>
+
+    <div class="control" id="salePanel">
+      <label>Record Sale (unconfirmed)</label>
+      <input id="saleQty" class="big-input" type="number" placeholder="Enter sale quantity" />
+      <div style="margin-top:8px">
+        <select id="saleBy" style="font-size:18px;padding:8px;border-radius:8px" onchange="checkRoleChange()">
+          <option value="Store Incharge">Store Incharge</option>
+          <option value="Cashier">Cashier</option>
+        </select>
+        <button class="btn-sale" style="margin-left:8px" onclick="doSale()">Record Sale</button>
+      </div>
+      <div class="small" style="margin-top:8px">Sales are temporary until Confirm — Remaining updates immediately.</div>
+    </div>
+
+    <div class="control" id="confirmPanel">
+      <label>Confirm Today's Sale (move unconfirmed → confirmed)</label>
+      <div style="margin-top:8px">
+        <button class="btn-confirm" onclick="doConfirm()">Confirm Selected Product</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data Safety Section -->
+  <div class="data-safety">
+    <div style="font-size:16px;font-weight:bold;color:#856404">📦 Data Safety - Export/Import</div>
+    <div style="margin-top:8px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <button class="btn-primary" onclick="exportData()">📤 Export Data</button>
+      <button class="btn-secondary" onclick="importData()">📥 Import Data</button>
+    </div>
+    <div class="small" style="margin-top:8px">Protect your data! Export regularly to avoid loss.</div>
+  </div>
+
+  <!-- history -->
+  <div class="history">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div><h3 style="margin:8px 0;color:var(--brand)">History</h3></div>
+      <div>
+        <button class="btn-danger" onclick="openDeleteHistoryOptions()">Delete History Options</button>
+      </div>
+    </div>
+
+    <div class="filter-row">
+      <label>Filter</label>
+      <select id="filterType" style="padding:8px" onchange="filterTypeChanged()">
+        <option value="all">All</option>
+        <option value="date">By Date (calendar)</option>
+        <option value="product">By Product</option>
+        <option value="person">By Person</option>
+      </select>
+      <input id="filterValue" placeholder="Filter value" style="padding:8px;min-width:200px;display:none" />
+      <select id="filterPerson" style="padding:8px;display:none">
+        <option value="Store Incharge">Store Incharge</option>
+        <option value="Cashier">Cashier</option>
+        <option value="Operator">Operator</option>
+      </select>
+      <input id="filterDate" type="date" style="padding:8px;display:none" />
+      <button class="btn-primary" onclick="applyFilter()">Apply</button>
+      <button class="btn-secondary" onclick="clearFilter()">Clear</button>
+    </div>
+
+    <div id="historyList" class="history-list"></div>
+  </div>
+
+  <footer>
+    Made by NASRULLAH — SASCO PALM 🌴🥥
+    <div style="margin-top:8px;color:var(--success);font-weight:bold">
+      💫 Cheating may escape people, but never God. 💫
+    </div>
+    <div style="margin-top:12px;font-size:16px;">
+      Made with <span class="heart">❤️</span> for <span style="color:#e91e63;font-weight:bold">Shandana</span> <span class="heart">❤️</span>
+    </div>
+  </footer>
+</div>
+
+<script>
+/* -------------- STORAGE KEYS & DEFAULT PINS -------------- */
+const STORAGE_KEY = "sasco_simple_v4";
+const MASTER_PIN_KEY = "sasco_master_pin";
+const ACTION_PIN_KEY = "sasco_action_pin";
+const HISTORY_BACKUP_KEY = "sasco_history_backup";
+const LAST_SALE_PERSON_KEY = "sasco_last_sale_person";
+const PALM_SALE_REPORT_KEY = "sasco_palm_sale_report";
+
+const DEFAULT_MASTER_PIN = "1761";
+const DEFAULT_ACTION_PIN = "1234";
+
+/* -------------- APP STATE -------------- */
+let masterPin = localStorage.getItem(MASTER_PIN_KEY) || DEFAULT_MASTER_PIN;
+let PIN = localStorage.getItem(ACTION_PIN_KEY) || "";
+let lastSalePerson = localStorage.getItem(LAST_SALE_PERSON_KEY) || "Store Incharge";
+let roleChangeChoice = null;
+let palmSaleReport = JSON.parse(localStorage.getItem(PALM_SALE_REPORT_KEY)) || {};
+let pendingSaleData = null; // Store sale data when same person modal appears
+
+/* data structures */
+let products = [];
+let totalQty = [];
+let confirmed = [];
+let perPersonSales = [];
+let history = [];
+
+/* UI refs */
+const loginContainer = document.getElementById("loginContainer");
+const appWrap = document.getElementById("appWrap");
+const productSelect = document.getElementById("productSelect");
+const vTotal = document.getElementById("vTotal");
+const vSold = document.getElementById("vSold");
+const vConfirmed = document.getElementById("vConfirmed");
+const vRemaining = document.getElementById("vRemaining");
+const notification = document.getElementById("notification");
+const menuStatus = document.getElementById("menuStatus");
+const roleChangeModal = document.getElementById("roleChangeModal");
+const samePersonModal = document.getElementById("samePersonModal");
+const shiftDisplay = document.getElementById("shiftDisplay");
+
+/* -------------- UTILITIES -------------- */
+function nowStr(){ 
+  const d = new Date(); 
+  return d.getFullYear() + "-" + 
+         String(d.getMonth()+1).padStart(2,"0") + "-" + 
+         String(d.getDate()).padStart(2,"0") + " " + 
+         String(d.getHours()).padStart(2,"0") + ":" + 
+         String(d.getMinutes()).padStart(2,"0"); 
+}
+
+function dateOnly(dstr){ return dstr.split(" ")[0]; }
+
+function showNotif(msg, type="info"){
+  notification.style.display = "block";
+  notification.style.background = (type==="error") ? "#ffd6d6" : (type==="success") ? "#dff5e6" : "#fff3bf";
+  notification.style.color = (type==="error") ? "#7a1f1f" : (type==="success") ? "#0a7040" : "#725b00";
+  notification.innerText = msg;
+  setTimeout(()=>{ notification.style.display = "none"; }, 3000);
+}
+
+/* -------------- PERSISTENCE -------------- */
+function saveAll(){
+  const payload = { products, totalQty, confirmed, perPersonSales, history };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+  localStorage.setItem(MASTER_PIN_KEY, masterPin);
+  localStorage.setItem(ACTION_PIN_KEY, PIN);
+  localStorage.setItem(LAST_SALE_PERSON_KEY, lastSalePerson);
+  localStorage.setItem(PALM_SALE_REPORT_KEY, JSON.stringify(palmSaleReport));
+}
+
+function loadAll(){
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if(raw){
+    try{
+      const obj = JSON.parse(raw);
+      products = obj.products || [];
+      totalQty = obj.totalQty || [];
+      confirmed = obj.confirmed || [];
+      perPersonSales = obj.perPersonSales || [];
+      history = obj.history || [];
+    }catch(e){
+      console.error("parse error",e);
+    }
+  }
+  if(!products.length){
+    // Initialize with default product
+    products = ["Fresh Palm"];
+    totalQty = [0];
+    confirmed = [0];
+    perPersonSales = [{ "Store Incharge": 0, "Cashier": 0 }];
+    history = [];
+  }
+}
+
+/* -------------- SECURITY FUNCTIONS -------------- */
+function verifyPin(promptMsg, callback){
+  if(!PIN){
+    callback(true);
+    return;
+  }
+  const entered = prompt(promptMsg + "\n\nCurrent Action PIN required:");
+  if(entered === PIN){
+    callback(true);
+  }else{
+    showNotif("❌ Incorrect PIN! Action cancelled.", "error");
+    callback(false);
+  }
+}
+
+function verifyMasterPin(promptMsg, callback){
+  const entered = prompt(promptMsg + "\n\nMaster PIN required:");
+  if(entered === masterPin){
+    callback(true);
+  }else{
+    showNotif("❌ Incorrect Master PIN! Action cancelled.", "error");
+    callback(false);
+  }
+}
+
+function handleMasterLogin(){
+  const entered = document.getElementById("masterPinInput").value;
+  if(entered === masterPin){
+    loginContainer.style.display = "none";
+    appWrap.style.display = "block";
+    loadAll();
+    refreshUI();
+    showNotif("🔓 Welcome to SASCO PALM Manager!", "success");
+  }else{
+    showNotif("❌ Incorrect Master PIN!", "error");
+  }
+}
+
+function changeMasterPinPrompt(){
+  const current = prompt("Enter CURRENT Master PIN:");
+  if(current !== masterPin){
+    showNotif("❌ Current Master PIN incorrect!", "error");
+    return;
+  }
+  const newPin = prompt("Enter NEW Master PIN (4 digits recommended):");
+  if(newPin && newPin.length >= 4){
+    masterPin = newPin;
+    saveAll();
+    showNotif("✅ Master PIN changed successfully!", "success");
+  }else{
+    showNotif("❌ PIN must be at least 4 digits!", "error");
+  }
+}
+
+function addActionPin(){
+  if(PIN){
+    showNotif("ℹ️ Action PIN already exists. Remove it first.", "info");
+    return;
+  }
+  verifyMasterPin("Add Action PIN - Master verification required", function(success){
+    if(success){
+      const newPin = prompt("Enter NEW Action PIN (4 digits recommended):");
+      if(newPin && newPin.length >= 4){
+        PIN = newPin;
+        saveAll();
+        refreshUI();
+        showNotif("✅ Action PIN added successfully!", "success");
+      }else{
+        showNotif("❌ PIN must be at least 4 digits!", "error");
+      }
+    }
+  });
+}
+
+function removeActionPin(){
+  if(!PIN){
+    showNotif("ℹ️ No Action PIN to remove.", "info");
+    return;
+  }
+  verifyPin("Remove Action PIN - verification required", function(success){
+    if(success){
+      PIN = "";
+      saveAll();
+      refreshUI();
+      showNotif("✅ Action PIN removed successfully!", "success");
+    }
+  });
+}
+
+/* -------------- PALM SALE REPORT LOGIC -------------- */
+function getCurrentSaleDate(){
+  return new Date().toISOString().split('T')[0]; // YYYY-MM-DD
+}
+
+function initializeDailySales(){
+  const today = getCurrentSaleDate();
+  if(!palmSaleReport[today]){
+    palmSaleReport[today] = {
+      storeIncharge: 0,
+      cashier: 0,
+      confirmed: 0,
+      lastUpdated: nowStr()
+    };
+    saveAll();
+  }
+  return palmSaleReport[today];
+}
+
+function updateShiftDisplay(){
+  const todaySales = initializeDailySales();
+  const currentRole = document.getElementById("saleBy").value;
+  shiftDisplay.textContent = `Today's Sales: Store Incharge (${todaySales.storeIncharge}) | Cashier (${todaySales.cashier}) | Confirmed: ${todaySales.confirmed}`;
+}
+
+function checkRoleChange(){
+  const newRole = document.getElementById("saleBy").value;
+  if(newRole !== lastSalePerson && (newRole === "Cashier" || lastSalePerson === "Cashier")){
+    showRoleChangeModal(newRole);
+  }
+}
+
+function showRoleChangeModal(newRole){
+  const todaySales = initializeDailySales();
+  const remaining = totalQty[getCurrentProductIndex()] - todaySales.confirmed;
+  
+  document.getElementById("roleChangeContent").innerHTML = `
+    <p>Role changing from <strong>${lastSalePerson}</strong> to <strong>${newRole}</strong></p>
+    <p>Today's confirmed sales: <strong>${todaySales.confirmed}</strong></p>
+    <p>Remaining quantity: <strong>${remaining}</strong></p>
+    <div style="margin:15px 0;">
+      <label>
+        <input type="radio" name="roleChangeOption" value="continue" checked> 
+        Continue from current remaining (${remaining})
+      </label>
+      <br>
+      <label>
+        <input type="radio" name="roleChangeOption" value="zero"> 
+        Start from zero (fresh count)
+      </label>
+    </div>
+    <p class="small">💡 <strong>Cashier cannot enter less than Store Incharge's quantity</strong></p>
+  `;
+  
+  roleChangeModal.style.display = "flex";
+  roleChangeChoice = { newRole, todaySales, remaining };
+}
+
+function closeRoleChangeModal(){
+  roleChangeModal.style.display = "none";
+  // Reset to previous role if cancelled
+  document.getElementById("saleBy").value = lastSalePerson;
+}
+
+function confirmRoleChange(){
+  const option = document.querySelector('input[name="roleChangeOption"]:checked').value;
+  const { newRole, todaySales, remaining } = roleChangeChoice;
+  
+  if(option === "zero"){
+    // Reset sales for the new role
+    if(newRole === "Store Incharge"){
+      todaySales.storeIncharge = 0;
+    }else{
+      todaySales.cashier = 0;
+    }
+  }
+  
+  lastSalePerson = newRole;
+  saveAll();
+  closeRoleChangeModal();
+  updateShiftDisplay();
+  showNotif(`🔄 Role changed to ${newRole} - ${option === "zero" ? "starting fresh" : "continuing from remaining"}`, "success");
+}
+
+/* -------------- SAME PERSON SALE LOGIC -------------- */
+function showSamePersonModal(saleData){
+  const todaySales = initializeDailySales();
+  const existingQty = todaySales[saleData.by.toLowerCase().replace(" ", "")] || 0;
+  
+  document.getElementById("samePersonContent").innerHTML = `
+    <p>You already have <strong>${existingQty}</strong> unconfirmed sales as <strong>${saleData.by}</strong>.</p>
+    <p>What would you like to do?</p>
+    <div style="margin:15px 0;">
+      <label>
+        <input type="radio" name="samePersonOption" value="void" checked> 
+        (1) Void the previous sale and record again
+      </label>
+      <br>
+      <label>
+        <input type="radio" name="samePersonOption" value="add"> 
+        (2) Record more sales (add to existing)
+      </label>
+    </div>
+  `;
+  
+  samePersonModal.style.display = "flex";
+  pendingSaleData = saleData;
+}
+
+function closeSamePersonModal(){
+  samePersonModal.style.display = "none";
+  pendingSaleData = null;
+}
+
+function voidAndRecordAgain(){
+  const saleData = pendingSaleData;
+  const todaySales = initializeDailySales();
+  const roleKey = saleData.by.toLowerCase().replace(" ", "");
+  
+  // Void existing sales for this person
+  todaySales[roleKey] = 0;
+  
+  // Record new sale
+  todaySales[roleKey] = saleData.qty;
+  todaySales.lastUpdated = nowStr();
+  
+  history.push({ 
+    type: "SALE", 
+    product: saleData.product, 
+    qty: saleData.qty, 
+    by: saleData.by, 
+    time: nowStr(),
+    confirmed: false,
+    note: "Voided previous and recorded new"
+  });
+  
+  saveAll();
+  refreshUI();
+  closeSamePersonModal();
+  document.getElementById("saleQty").value = "";
+  showNotif(`🔄 Voided previous & recorded ${saleData.qty} by ${saleData.by}`, "success");
+}
+
+function recordMoreSales(){
+  const saleData = pendingSaleData;
+  const todaySales = initializeDailySales();
+  const roleKey = saleData.by.toLowerCase().replace(" ", "");
+  
+  // Add to existing sales
+  todaySales[roleKey] += saleData.qty;
+  todaySales.lastUpdated = nowStr();
+  
+  history.push({ 
+    type: "SALE", 
+    product: saleData.product, 
+    qty: saleData.qty, 
+    by: saleData.by, 
+    time: nowStr(),
+    confirmed: false,
+    note: "Added to existing sales"
+  });
+  
+  saveAll();
+  refreshUI();
+  closeSamePersonModal();
+  document.getElementById("saleQty").value = "";
+  showNotif(`➕ Added ${saleData.qty} to ${saleData.by}'s sales`, "success");
+}
+
+/* -------------- PRODUCT MANAGEMENT -------------- */
+function getCurrentProductIndex(){ 
+  return productSelect.selectedIndex; 
+}
+
+function refreshProducts(){
+  productSelect.innerHTML = "";
+  products.forEach((p,i)=>{
+    const opt = document.createElement("option");
+    opt.value = i;
+    opt.textContent = p;
+    productSelect.appendChild(opt);
+  });
+}
+
+function productChanged(){
+  refreshUI();
+}
+
+function createItemPrompt(){
+  const name = prompt("Enter new product name:");
+  if(name && name.trim()){
+    products.push(name.trim());
+    totalQty.push(0);
+    confirmed.push(0);
+    perPersonSales.push({ "Store Incharge": 0, "Cashier": 0 });
+    saveAll();
+    refreshProducts();
+    productSelect.selectedIndex = products.length - 1;
+    refreshUI();
+    showNotif("✅ Product created: " + name, "success");
+  }
+}
+
+function deleteProductPrompt(){
+  if(products.length <= 1){
+    showNotif("❌ Cannot delete the only product!", "error");
+    return;
+  }
+  const idx = getCurrentProductIndex();
+  const name = products[idx];
+  if(confirm(`Delete product "${name}"? This cannot be undone.`)){
+    products.splice(idx,1);
+    totalQty.splice(idx,1);
+    confirmed.splice(idx,1);
+    perPersonSales.splice(idx,1);
+    saveAll();
+    refreshProducts();
+    refreshUI();
+    showNotif("🗑️ Product deleted: " + name, "success");
+  }
+}
+
+/* -------------- CORE OPERATIONS -------------- */
+function openAdd(){ 
+  document.getElementById("addQty").focus(); 
+}
+
+function openRemove(){ 
+  document.getElementById("removeQty").focus(); 
+}
+
+function openSale(){ 
+  document.getElementById("saleQty").focus(); 
+}
+
+function doAdd(){
+  const qty = parseInt(document.getElementById("addQty").value);
+  if(isNaN(qty) || qty <= 0){
+    showNotif("❌ Please enter a valid positive number!", "error");
+    return;
+  }
+  
+  verifyPin("Add Quantity - verification required", function(success){
+    if(success){
+      const idx = getCurrentProductIndex();
+      totalQty[idx] += qty;
+      history.push({ 
+        type: "ADD", 
+        product: products[idx], 
+        qty, 
+        totalNow: totalQty[idx], 
+        time: nowStr(), 
+        by: "Operator" 
+      });
+      saveAll();
+      refreshUI();
+      document.getElementById("addQty").value = "";
+      showNotif(`✅ Added ${qty} to ${products[idx]}`, "success");
+    }
+  });
+}
+
+function doRemove(){
+  const qty = parseInt(document.getElementById("removeQty").value);
+  const idx = getCurrentProductIndex();
+  
+  if(isNaN(qty) || qty <= 0){
+    showNotif("❌ Please enter a valid positive number!", "error");
+    return;
+  }
+  if(qty > totalQty[idx]){
+    showNotif("❌ Cannot remove more than available!", "error");
+    return;
+  }
+  
+  verifyPin("Remove Quantity - verification required", function(success){
+    if(success){
+      totalQty[idx] -= qty;
+      history.push({ 
+        type: "REMOVE", 
+        product: products[idx], 
+        qty, 
+        totalNow: totalQty[idx], 
+        time: nowStr(), 
+        by: "Operator" 
+      });
+      saveAll();
+      refreshUI();
+      document.getElementById("removeQty").value = "";
+      showNotif(`✅ Removed ${qty} from ${products[idx]}`, "success");
+    }
+  });
+}
+
+function doSale(){
+  const qty = parseInt(document.getElementById("saleQty").value);
+  const by = document.getElementById("saleBy").value;
+  const idx = getCurrentProductIndex();
+  const todaySales = initializeDailySales();
+  
+  if(isNaN(qty) || qty <= 0){
+    showNotif("❌ Please enter a valid positive number!", "error");
+    return;
+  }
+  
+  // Check if same person already has sales
+  const roleKey = by.toLowerCase().replace(" ", "");
+  if(todaySales[roleKey] > 0){
+    // Show same person modal
+    showSamePersonModal({ qty, by, product: products[idx] });
+    return;
+  }
+  
+  // ENHANCED VALIDATION: Cashier cannot enter less than Store Incharge's quantity
+  if(by === "Cashier" && todaySales.storeincharge > 0 && qty < todaySales.storeincharge){
+    showNotif(`❌ Cashier cannot enter less than Store Incharge's quantity (${todaySales.storeincharge})!`, "error");
+    return;
+  }
+  
+  // Calculate remaining properly - use MAXIMUM of both roles for unconfirmed sales
+  const currentUnconfirmed = Math.max(todaySales.storeincharge, todaySales.cashier);
+  const remaining = totalQty[idx] - todaySales.confirmed - currentUnconfirmed;
+  
+  if(qty > remaining){
+    showNotif(`❌ Cannot sell more than remaining (${remaining})!`, "error");
+    return;
+  }
+  
+  if(!confirm(`Record sale of ${qty} ${products[idx]} by ${by}?`)){
+    return;
+  }
+  
+  // Update today's sales - CUMULATIVE LOGIC
+  // For Cashier: if Store Incharge already has sales, Cashier's entry should be ADDITIONAL
+  if(by === "Cashier" && todaySales.storeincharge > 0){
+    todaySales.cashier = todaySales.storeincharge + qty;
+  } else {
+    // For Store Incharge or when no previous sales exist
+    todaySales[roleKey] += qty;
+  }
+  
+  todaySales.lastUpdated = nowStr();
+  
+  history.push({ 
+    type: "SALE", 
+    product: products[idx], 
+    qty, 
+    by, 
+    time: nowStr(),
+    confirmed: false 
+  });
+  
+  saveAll();
+  refreshUI();
+  document.getElementById("saleQty").value = "";
+  showNotif(`💰 Sale recorded: ${qty} by ${by} (awaiting confirmation)`, "success");
+}
+
+function doConfirm(){
+  const idx = getCurrentProductIndex();
+  const todaySales = initializeDailySales();
+  
+  // Use MAXIMUM of both roles for unconfirmed sales (cumulative logic)
+  const totalUnconfirmed = Math.max(todaySales.storeincharge, todaySales.cashier);
+  
+  if(totalUnconfirmed <= 0){
+    showNotif("ℹ️ No unconfirmed sales to confirm!", "info");
+    return;
+  }
+  
+  verifyPin("Confirm Sales - verification required", function(success){
+    if(success){
+      // Move unconfirmed to confirmed
+      todaySales.confirmed += totalUnconfirmed;
+      todaySales.storeincharge = 0;
+      todaySales.cashier = 0;
+      
+      // Update main confirmed array
+      confirmed[idx] += totalUnconfirmed;
+      
+      history.push({ 
+        type: "CONFIRM", 
+        product: products[idx], 
+        qty: totalUnconfirmed, 
+        time: nowStr(), 
+        by: "System" 
+      });
+      
+      saveAll();
+      refreshUI();
+      showNotif(`✅ Confirmed ${totalUnconfirmed} sales for ${products[idx]}!`, "success");
+    }
+  });
+}
+
+/* -------------- ENHANCED VOID FUNCTIONALITY -------------- */
+function voidStoreInchargeSale(){
+  const todaySales = initializeDailySales();
+  
+  if(todaySales.storeincharge <= 0){
+    showNotif("ℹ️ No Store Incharge sales to void!", "info");
+    return;
+  }
+  
+  verifyPin("Void Store Incharge Sale - verification required", function(success){
+    if(success){
+      const qty = todaySales.storeincharge;
+      todaySales.storeincharge = 0;
+      
+      // If Cashier has sales based on Store Incharge, adjust Cashier too
+      if(todaySales.cashier > 0){
+        todaySales.cashier = 0;
+      }
+      
+      todaySales.lastUpdated = nowStr();
+      
+      history.push({ 
+        type: "VOID", 
+        product: products[getCurrentProductIndex()], 
+        qty: qty, 
+        time: nowStr(), 
+        by: "Operator",
+        note: "Voided Store Incharge sales"
+      });
+      
+      saveAll();
+      refreshUI();
+      showNotif(`🔄 Voided ${qty} Store Incharge sales`, "success");
+    }
+  });
+}
+
+function voidCashierSale(){
+  const todaySales = initializeDailySales();
+  
+  if(todaySales.cashier <= 0){
+    showNotif("ℹ️ No Cashier sales to void!", "info");
+    return;
+  }
+  
+  verifyPin("Void Cashier Sale - verification required", function(success){
+    if(success){
+      const qty = todaySales.cashier;
+      todaySales.cashier = 0;
+      todaySales.lastUpdated = nowStr();
+      
+      history.push({ 
+        type: "VOID", 
+        product: products[getCurrentProductIndex()], 
+        qty: qty, 
+        time: nowStr(), 
+        by: "Operator",
+        note: "Voided Cashier sales"
+      });
+      
+      saveAll();
+      refreshUI();
+      showNotif(`🔄 Voided ${qty} Cashier sales`, "success");
+    }
+  });
+}
+
+/* -------------- UI REFRESH -------------- */
+function refreshUI(){
+  const idx = getCurrentProductIndex();
+  if(idx < 0) return;
+  
+  const todaySales = initializeDailySales();
+  
+  // Use MAXIMUM of both roles for unconfirmed sales (cumulative logic)
+  const totalUnconfirmed = Math.max(todaySales.storeincharge, todaySales.cashier);
+  const remaining = totalQty[idx] - todaySales.confirmed - totalUnconfirmed;
+  
+  // Update tiles
+  vTotal.textContent = totalQty[idx];
+  vSold.textContent = totalUnconfirmed;
+  vConfirmed.textContent = todaySales.confirmed;
+  vRemaining.textContent = remaining;
+  
+  // Update PIN display
+  document.getElementById("pinDisplay").textContent = PIN ? "••••" : "No PIN set";
+  
+  // Update menu status
+  updateMenuStatus(idx, remaining, todaySales);
+  
+  // Update shift display
+  updateShiftDisplay();
+  
+  // Refresh history
+  refreshHistory();
+}
+
+function updateMenuStatus(idx, remaining, todaySales){
+  const totalUnconfirmed = Math.max(todaySales.storeincharge, todaySales.cashier);
+  
+  let statusClass = "remaining-high";
+  if(remaining < 10) statusClass = "remaining-low";
+  else if(remaining < 25) statusClass = "remaining-medium";
+  
+  menuStatus.innerHTML = `
+    <div class="status-item" style="background:#e6f3ff;color:#0066cc;">
+      📦 Total: ${totalQty[idx]}
+    </div>
+    <div class="status-item" style="background:#fff9e6;color:#996600;">
+      ⏳ Unconfirmed: ${totalUnconfirmed}
+    </div>
+    <div class="status-item" style="background:#e6ffe6;color:#008000;">
+      ✅ Confirmed: ${todaySales.confirmed}
+    </div>
+    <div class="status-item ${statusClass}">
+      🎯 Remaining: ${remaining}
+    </div>
+  `;
+}
+
+/* -------------- ENHANCED HISTORY MANAGEMENT -------------- */
+function refreshHistory(){
+  const list = document.getElementById("historyList");
+  list.innerHTML = "";
+  
+  if(history.length === 0){
+    list.innerHTML = '<div class="history-entry">No history yet.</div>';
+    return;
+  }
+  
+  // Show latest first
+  const reversed = [...history].reverse();
+  reversed.forEach(entry=>{
+    const div = document.createElement("div");
+    div.className = "history-entry";
+    
+    let emoji = "📦";
+    if(entry.type === "SALE") emoji = "💰";
+    else if(entry.type === "CONFIRM") emoji = "✅";
+    else if(entry.type === "VOID") emoji = "🔄";
+    else if(entry.type === "REMOVE") emoji = "➖";
+    
+    div.innerHTML = `
+      <div>${emoji} <strong>${entry.type}</strong> • ${entry.product} • ${entry.qty} units</div>
+      <div class="small">By ${entry.by} • ${entry.time} ${entry.note ? '• ' + entry.note : ''}</div>
+    `;
+    list.appendChild(div);
+  });
+}
+
+function filterTypeChanged(){
+  const type = document.getElementById("filterType").value;
+  document.getElementById("filterValue").style.display = "none";
+  document.getElementById("filterPerson").style.display = "none";
+  document.getElementById("filterDate").style.display = "none";
+  
+  if(type === "product"){
+    document.getElementById("filterValue").style.display = "inline-block";
+    document.getElementById("filterValue").placeholder = "Product name";
+  }else if(type === "person"){
+    document.getElementById("filterPerson").style.display = "inline-block";
+  }else if(type === "date"){
+    document.getElementById("filterDate").style.display = "inline-block";
+  }
+}
+
+function applyFilter(){
+  const type = document.getElementById("filterType").value;
+  const list = document.getElementById("historyList");
+  list.innerHTML = "";
+  
+  let filteredHistory = [];
+  
+  if(type === "all"){
+    filteredHistory = history;
+  }else if(type === "date"){
+    const dateValue = document.getElementById("filterDate").value;
+    filteredHistory = history.filter(entry => entry.time.startsWith(dateValue));
+  }else if(type === "product"){
+    const productValue = document.getElementById("filterValue").value.toLowerCase();
+    filteredHistory = history.filter(entry => entry.product.toLowerCase().includes(productValue));
+  }else if(type === "person"){
+    const personValue = document.getElementById("filterPerson").value;
+    filteredHistory = history.filter(entry => entry.by === personValue);
+  }
+  
+  if(filteredHistory.length === 0){
+    list.innerHTML = '<div class="history-entry">No sales found for this filter.</div>';
+    return;
+  }
+  
+  // Show filtered history (latest first)
+  const reversed = [...filteredHistory].reverse();
+  reversed.forEach(entry=>{
+    const div = document.createElement("div");
+    div.className = "history-entry";
+    
+    let emoji = "📦";
+    if(entry.type === "SALE") emoji = "💰";
+    else if(entry.type === "CONFIRM") emoji = "✅";
+    else if(entry.type === "VOID") emoji = "🔄";
+    else if(entry.type === "REMOVE") emoji = "➖";
+    
+    div.innerHTML = `
+      <div>${emoji} <strong>${entry.type}</strong> • ${entry.product} • ${entry.qty} units</div>
+      <div class="small">By ${entry.by} • ${entry.time} ${entry.note ? '• ' + entry.note : ''}</div>
+    `;
+    list.appendChild(div);
+  });
+  
+  showNotif("🔍 Filter applied", "info");
+}
+
+function clearFilter(){
+  document.getElementById("filterType").value = "all";
+  document.getElementById("filterValue").value = "";
+  document.getElementById("filterDate").value = "";
+  refreshHistory();
+  showNotif("🧹 Filter cleared", "info");
+}
+
+function openDeleteHistoryOptions(){
+  verifyMasterPin("Delete History - Master PIN required", function(success){
+    if(success){
+      const choice = prompt(`Delete History Options:
+1 - Delete today's history
+2 - Delete all history
+3 - Backup history first then delete all
+Enter choice (1,2,3):`);
+      
+      if(choice === "1"){
+        const today = dateOnly(nowStr());
+        history = history.filter(h => !h.time.startsWith(today));
+        saveAll();
+        refreshHistory();
+        showNotif("🗑️ Today's history deleted", "success");
+      }else if(choice === "2"){
+        if(confirm("Delete ALL history permanently?")){
+          history = [];
+          saveAll();
+          refreshHistory();
+          showNotif("🗑️ All history deleted", "success");
+        }
+      }else if(choice === "3"){
+        localStorage.setItem(HISTORY_BACKUP_KEY, JSON.stringify(history));
+        history = [];
+        saveAll();
+        refreshHistory();
+        showNotif("💾 History backed up and deleted", "success");
+      }
+    }
+  });
+}
+
+/* -------------- DATA SAFETY -------------- */
+function exportData(){
+  const data = {
+    products, totalQty, confirmed, perPersonSales, history,
+    exportTime: nowStr(),
+    version: "SASCO PALM v4"
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type: "application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `sasco-palm-backup-${nowStr().replace(/[: ]/g, "-")}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showNotif("📤 Data exported successfully!", "success");
+}
+
+function importData(){
+  verifyMasterPin("Import Data - Master PIN required", function(success){
+    if(success){
+      const input = document.createElement("input");
+      input.type = "file";
+      input.accept = ".json";
+      input.onchange = function(e){
+        const file = e.target.files[0];
+        const reader = new FileReader();
+        reader.onload = function(e){
+          try{
+            const data = JSON.parse(e.target.result);
+            if(confirm(`Import data from ${data.exportTime}? This will replace current data.`)){
+              products = data.products || [];
+              totalQty = data.totalQty || [];
+              confirmed = data.confirmed || [];
+              perPersonSales = data.perPersonSales || [];
+              history = data.history || [];
+              saveAll();
+              refreshProducts();
+              refreshUI();
+              showNotif("📥 Data imported successfully!", "success");
+            }
+          }catch(err){
+            showNotif("❌ Invalid backup file!", "error");
+          }
+        };
+        reader.readAsText(file);
+      };
+      input.click();
+    }
+  });
+}
+
+/* -------------- PRINT FUNCTIONALITY -------------- */
+function printSummary(){
+  const idx = getCurrentProductIndex();
+  const todaySales = initializeDailySales();
+  const totalUnconfirmed = Math.max(todaySales.storeincharge, todaySales.cashier);
+  const content = `
+    <html>
+      <head><title>SASCO PALM Summary</title></head>
+      <body>
+        <h1>🌴 SASCO PALM Summary</h1>
+        <h2>${products[idx]} • ${nowStr()}</h2>
+        <table border="1" style="border-collapse:collapse;width:100%">
+          <tr><th>Total</th><th>Unconfirmed</th><th>Confirmed</th><th>Remaining</th></tr>
+          <tr>
+            <td style="text-align:center;padding:10px">${totalQty[idx]}</td>
+            <td style="text-align:center;padding:10px">${totalUnconfirmed}</td>
+            <td style="text-align:center;padding:10px">${todaySales.confirmed}</td>
+            <td style="text-align:center;padding:10px">${totalQty[idx] - todaySales.confirmed - totalUnconfirmed}</td>
+          </tr>
+        </table>
+        <h3>24-Hour Sales Report</h3>
+        <p>Store Incharge: ${todaySales.storeincharge} | Cashier: ${todaySales.cashier}</p>
+        <p><small>Generated by SASCO PALM Manager</small></p>
+      </body>
+    </html>
+  `;
+  const win = window.open("", "_blank");
+  win.document.write(content);
+  win.print();
+  showNotif("🖨️ Print dialog opened", "info");
+}
+
+/* -------------- INITIALIZATION -------------- */
+document.addEventListener("DOMContentLoaded", function(){
+  // Focus on master PIN input
+  document.getElementById("masterPinInput").focus();
+  
+  // Initialize date input for today
+  document.getElementById("filterDate").value = new Date().toISOString().split('T')[0];
+  
+  // Set last sale person in dropdown
+  document.getElementById("saleBy").value = lastSalePerson;
+});
+
+// Handle Enter key in master PIN input
+document.getElementById("masterPinInput").addEventListener("keypress", function(e){
+  if(e.key === "Enter") handleMasterLogin();
+});
+
+// Initialize the app
+loadAll();
+refreshProducts();
+</script>
+</body>
+</html>
